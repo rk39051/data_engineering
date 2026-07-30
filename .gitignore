@@ -4,3 +4,4 @@ pg_data/*
 data_engineering.iml
 checkpoint/*
 .idea/*
+*.pyc
