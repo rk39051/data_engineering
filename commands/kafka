@@ -1,0 +1,67 @@
+# ─────────────────────────────────────────────
+# 1. TOPIC COMMANDS
+# ─────────────────────────────────────────────
+
+# Create a topic with 3 partitions and replication factor of 2 (data copied on 2 brokers)
+docker exec -it broker-1 /opt/kafka/bin/kafka-topics.sh --create --topic my-topic --bootstrap-server broker-1:19092 --partitions 3 --replication-factor 2
+
+# List all topics available in the cluster
+docker exec -it broker-1 /opt/kafka/bin/kafka-topics.sh --list --bootstrap-server broker-1:19092
+
+# Describe a topic — shows partition count, replication, leader and ISR info
+docker exec -it broker-1 /opt/kafka/bin/kafka-topics.sh --describe --topic my-topic --bootstrap-server broker-1:19092
+
+# Delete a topic permanently from the cluster
+docker exec -it broker-1 /opt/kafka/bin/kafka-topics.sh --delete --topic my-topic --bootstrap-server broker-1:19092
+
+# Increase partition count for a topic (can only increase, never decrease)
+docker exec -it broker-1 /opt/kafka/bin/kafka-topics.sh --alter --topic my-topic --partitions 5 --bootstrap-server broker-1:19092
+
+# ─────────────────────────────────────────────
+# 2. PRODUCER COMMANDS
+# ─────────────────────────────────────────────
+
+# Start an interactive producer — type a message and hit Enter to send
+docker exec -it broker-1 /opt/kafka/bin/kafka-console-producer.sh --topic my-topic --bootstrap-server broker-1:19092
+
+# Start a producer that sends messages with a key (format to type: mykey:myvalue)
+docker exec -it broker-1 /opt/kafka/bin/kafka-console-producer.sh --topic my-topic --bootstrap-server broker-1:19092 --property "key.separator=:" --property "parse.key=true"
+
+# ─────────────────────────────────────────────
+# 3. CONSUMER COMMANDS
+# ─────────────────────────────────────────────
+
+# Consume only new messages arriving after the consumer starts
+docker exec -it broker-1 /opt/kafka/bin/kafka-console-consumer.sh --topic my-topic --bootstrap-server broker-1:19092
+
+# Consume all messages from the very beginning of the topic
+docker exec -it broker-1 /opt/kafka/bin/kafka-console-consumer.sh --topic my-topic --bootstrap-server broker-1:19092 --from-beginning
+
+# Consume messages from beginning and also print the message key
+docker exec -it broker-1 /opt/kafka/bin/kafka-console-consumer.sh --topic my-topic --bootstrap-server broker-1:19092 --from-beginning --property "print.key=true" --property "key.separator=:"
+
+# Consume messages as part of a consumer group (Kafka tracks offset per group)
+docker exec -it broker-1 /opt/kafka/bin/kafka-console-consumer.sh --topic my-topic --bootstrap-server broker-1:19092 --from-beginning --group my-consumer-group
+
+# ─────────────────────────────────────────────
+# 4. CONSUMER GROUP COMMANDS
+# ─────────────────────────────────────────────
+
+# List all consumer groups registered in the cluster
+docker exec -it broker-1 /opt/kafka/bin/kafka-consumer-groups.sh --list --bootstrap-server broker-1:19092
+
+# Describe a consumer group — shows current offset, log-end offset and lag per partition
+docker exec -it broker-1 /opt/kafka/bin/kafka-consumer-groups.sh --describe --group my-consumer-group --bootstrap-server broker-1:19092
+
+# Reset consumer group offset to the very beginning (remove --execute for dry run)
+docker exec -it broker-1 /opt/kafka/bin/kafka-consumer-groups.sh --reset-offsets --to-earliest --group my-consumer-group --topic my-topic --bootstrap-server broker-1:19092 --execute
+
+# ─────────────────────────────────────────────
+# 5. CLUSTER COMMANDS
+# ─────────────────────────────────────────────
+
+# List all brokers and the API versions they support
+docker exec -it broker-1 /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server broker-1:19092
+
+# Show KRaft quorum status — lists controllers, their roles and current leader
+docker exec -it broker-1 /opt/kafka/bin/kafka-metadata-quorum.sh --bootstrap-server broker-1:19092 describe --status

@@ -1,0 +1,6 @@
+.venv/*
+kafka-logs/*
+pg_data/*
+data_engineering.iml
+checkpoint/*
+.idea/*
